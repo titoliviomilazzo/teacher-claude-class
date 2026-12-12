@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>지역 축제 캘린더</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>지역 축제 캘린더</h1>
+    <div class="filters">
+      <label>지역
+        <select id="region"><option value="">전체</option></select>
+      </label>
+      <label>기간
+        <input type="date" id="from"> ~ <input type="date" id="to">
+      </label>
+      <button id="reset" type="button">필터 초기화</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="calendar">
+      <div class="nav">
+        <button id="prev" type="button" aria-label="이전 달">&lt;</button>
+        <h2 id="title"></h2>
+        <button id="next" type="button" aria-label="다음 달">&gt;</button>
+        <button id="today" type="button">오늘</button>
+      </div>
+      <div id="grid" class="grid"></div>
+      <p id="status" class="status"></p>
+    </section>
+
+    <aside id="detail" class="detail" aria-live="polite">
+      <p class="hint">캘린더에서 축제를 누르면 상세 정보가 여기에 표시됩니다.</p>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

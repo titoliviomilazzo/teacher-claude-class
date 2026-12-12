@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Malgun Gothic", system-ui, sans-serif; color: #222; background: #f6f7f9; }
+header { background: #fff; padding: 12px 20px; border-bottom: 1px solid #ddd; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+h1 { margin: 0; font-size: 20px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; }
+main { display: flex; gap: 16px; padding: 16px 20px; align-items: flex-start; }
+.calendar { flex: 1; min-width: 0; }
+.nav { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.nav h2 { margin: 0 12px; font-size: 18px; min-width: 120px; text-align: center; }
+button, select, input { font: inherit; padding: 4px 8px; }
+button { cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: #ddd; border: 1px solid #ddd; }
+.dow, .cell { background: #fff; }
+.dow { text-align: center; padding: 6px 0; font-weight: bold; font-size: 13px; background: #eef0f3; }
+.dow:first-child, .cell:nth-child(7n+8) .num { color: #c0392b; }
+.dow:nth-child(7), .cell:nth-child(7n+14) .num { color: #2c5fb3; }
+.cell { min-height: 96px; padding: 4px; overflow: hidden; }
+.cell.other { background: #fafafa; opacity: .55; }
+.cell.today .num { background: #2c5fb3; color: #fff; border-radius: 10px; padding: 0 6px; }
+.num { font-size: 12px; display: inline-block; margin-bottom: 2px; }
+.ev { display: block; width: 100%; text-align: left; font-size: 11px; line-height: 1.3; margin: 1px 0; padding: 1px 4px; border: 0; border-radius: 3px; background: #dbe8ff; color: #123; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ev:hover, .ev.sel { background: #2c5fb3; color: #fff; }
+.more { font-size: 11px; color: #666; }
+.status { font-size: 13px; color: #555; }
+.detail { width: 320px; background: #fff; border: 1px solid #ddd; padding: 14px; position: sticky; top: 12px; }
+.detail h3 { margin: 0 0 10px; font-size: 17px; }
+.detail dl { margin: 0; font-size: 14px; }
+.detail dt { font-weight: bold; margin-top: 8px; color: #555; }
+.detail dd { margin: 2px 0 0; word-break: break-word; }
+.hint { color: #777; font-size: 14px; }
+@media (max-width: 800px) {
+  main { flex-direction: column; }
+  .detail { width: 100%; position: static; }
+  .cell { min-height: 70px; }
+}
