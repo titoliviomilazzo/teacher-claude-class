@@ -142,6 +142,39 @@ function showDetail(f) {
   box.appendChild(dl);
 }
 
+// 선택한 지역을 URL(?region=)에 저장해 새로고침·링크 공유 후에도 유지
+function saveRegion() {
+  const p = new URLSearchParams(location.search);
+  const r = $("region").value;
+  if (r) p.set("region", r); else p.delete("region");
+  const q = p.toString();
+  history.replaceState(null, "", q ? "?" + q : location.pathname);
+}
+
+// 현재 달에 (필터된) 축제가 없으면 가장 가까운 축제가 있는 달로 이동
+function jumpToFestivalMonth() {
+  const list = filtered();
+  if (!list.length) return;
+  const y = view.getFullYear(), m = view.getMonth();
+  const monthStart = ymd(new Date(y, m, 1));
+  const monthEnd = ymd(new Date(y, m + 1, 0));
+  if (list.some((f) => f.start <= monthEnd && f.end >= monthStart)) return;
+  const base = new Date(y, m, 1).getTime();
+  let best = null, bestDist = Infinity;
+  list.forEach((f) => {
+    const target = f.end < monthStart ? f.end : f.start;
+    const dist = Math.abs(new Date(target + "T00:00:00").getTime() - base);
+    if (dist < bestDist) { bestDist = dist; best = target; }
+  });
+  if (best) { view = new Date(best + "T00:00:00"); view.setDate(1); }
+}
+
+function onRegionChange() {
+  saveRegion();
+  jumpToFestivalMonth();
+  render();
+}
+
 function goToFilterStart() {
   const from = $("from").value;
   if (from) { view = new Date(from + "T00:00:00"); view.setDate(1); }
@@ -151,23 +184,28 @@ function init() {
   $("prev").addEventListener("click", () => { view.setMonth(view.getMonth() - 1); render(); });
   $("next").addEventListener("click", () => { view.setMonth(view.getMonth() + 1); render(); });
   $("today").addEventListener("click", () => { view = new Date(); view.setDate(1); render(); });
-  $("region").addEventListener("change", render);
+  $("region").addEventListener("change", onRegionChange);
   $("from").addEventListener("change", () => { goToFilterStart(); render(); });
   $("to").addEventListener("change", render);
   $("reset").addEventListener("click", () => {
-    $("region").value = ""; $("from").value = ""; $("to").value = ""; render();
+    $("region").value = ""; $("from").value = ""; $("to").value = ""; saveRegion(); render();
   });
 
   fetch("data/festivals.csv")
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then((text) => {
       festivals = toFestivals(parseCSV(text));
-      const regions = [...new Set(festivals.map((f) => f.region))].sort((a, b) => a.localeCompare(b, "ko"));
-      regions.forEach((r) => {
+      const counts = new Map();
+      festivals.forEach((f) => counts.set(f.region, (counts.get(f.region) || 0) + 1));
+      [...counts.keys()].sort((a, b) => a.localeCompare(b, "ko")).forEach((r) => {
         const o = document.createElement("option");
-        o.value = o.textContent = r;
+        o.value = r;
+        o.textContent = `${r} (${counts.get(r)})`;
         $("region").appendChild(o);
       });
+      $("region").firstElementChild.textContent = `전체 (${festivals.length})`;
+      const saved = new URLSearchParams(location.search).get("region");
+      if (saved && counts.has(saved)) { $("region").value = saved; jumpToFestivalMonth(); }
       render();
     })
     .catch(() => {
